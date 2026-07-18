@@ -1,0 +1,53 @@
+body {
+    
+  background: linear-gradient(to top, rgb(7, 186, 231), rgb(218, 69, 10),rgb(1, 22, 32));
+
+}
+
+.letter { 
+    color: teal;
+    font-size: 20px;
+    text-align: center;
+
+}
+    
+.list-a {
+    list-style-type: lower-alpha;
+}
+
+.lis {
+    color: white;
+    font-size: 30px;
+    background:radial-gradient(circle closest-corner at 25px 50%, #00FFFF, #6495ed, #0000FF) ;
+    list-style-type: square;
+    list-style-position: outside;
+    border: 3px solid rgb(243, 128, 128);
+    padding: 30px;
+   
+   
+}
+
+.list-b {
+    list-style-type: upper-roman;
+}
+.list-c {
+    list-style-type:none;
+}
+.list-d {
+    list-style-type: circle;
+}
+.list-e{
+    list-style-type: square;
+}
+.list-f {
+    list-style-type: armenian;
+}
+
+
+.list-inside {
+    list-style-position: inside;
+}
+
+.list-outside {
+    list-style-position: o;
+}

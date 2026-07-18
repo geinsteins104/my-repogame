@@ -1,0 +1,33 @@
+.box1 {
+    background-color: #00c3ff;
+    border: 3px solid #0a1d74;
+    text-align: center;
+}
+
+.box2 {
+    background: linear-gradient(to top, hsl(70, 200%, 50%), hsl(29, 800%, 50%),hsl(10, 950%, 50%) );
+    border: 5px solid green;
+    
+    text-align: center;
+    justify-content: center;
+
+
+}
+
+.box {
+     background: linear-gradient(to top, hsl(70, 200%, 50%), hsl(29, 800%, 50%),hsl(10, 950%, 50%) );
+     border: 5px solid rgb(1, 37, 1);
+     font-size: 20px;
+     padding-top: 85px;
+     padding-bottom: 50px;
+     padding-left: 100px;
+     padding-right: 20px;
+
+}
+
+.box3 {
+     border: 5px solid rgb(1, 37, 1);
+    background: linear-gradient(to top, hsl(10, 200%, 50%), hsl(29, 800%, 50%),hsl(10, 950%, 50%) );
+    padding: 80px 100px 50px 80px;
+           /*bagian atas, bagian kanan,bagian bawah,bagian kiri  */
+}

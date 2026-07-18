@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+     <link rel="stylesheet"  href="style.css">
+</head>
+<body>
+     <a class="but" href="index3 .html"><button class="but">< Kembali</button></a> 
+         <a class="but" href="index5 .html"><button class="but">Selanjutnya > </button></a> 
+
+         <header>
+            <h1 class="header-title">Selamat Datang !</h1>
+            <nav>
+                <ul>
+                    <li><a href="#">Beranda</a></li>
+                      <li><a href="#">Tentang</a></li>
+                        <li><a href="#">Kontak</a></li>
+                </ul>
+                <form action="#" method="get">
+                    <label for="search">Cari :</label>
+                  <input type="text" id="myInput" placeholder="&#10084;" size="32" name="search" >
+                  <button type="submit">Cari > </button>
+                </form>
+
+            </nav>
+         </header>
+
+         <main>
+            <section>
+                <article>
+                    <h2>Artike Pertama</h2>
+                    <img src="images/desain logo final .png" alt="gambar" width="200" height="150" >
+                    <p>Ku bertamu ke rumah barumu tak ada kamu hanya papan dan namamu. </p>
+                </article>
+                <article>
+                    <h2>Artikel Kedua</h2>
+                    <img src="images/toppng.com-free-fire-logo-png-1024x1024.png" alt="logo" width="180" height="180">
+                    <p>Don't go tonight, just remind in love. all you fall in love one more time. </p>
+                </article>
+            </section>
+         </main>
+         <br>
+         <br>
+         <footer>
+            <p class="footer-text">Hak Cipta &#169 2004 Contoh web Project sederhana</p>
+         </footer>
+    <script>
+        
+
+
+  const txt = "  Bubu belum mandi tapi aku suka wkwkwkwkw "; 
+  let i = 0;
+  const speed = 110; // Kecepatan mengetik dalam milidetik
+
+  function typeWriter() {
+    if (i < txt.length) {
+      document.getElementById("myInput").placeholder += txt.charAt(i);
+      i++;
+      setTimeout(typeWriter, speed);
+    } else {
+      // Mengulang animasi dari awal setelah selesai
+      setTimeout(() => {
+        document.getElementById("myInput").placeholder = "";
+        i = 0;
+        typeWriter();
+      }, 1000); // Tunggu 1 detik sebelum ulang
+    }
+  }
+
+  // Jalankan fungsi saat halaman selesai dimuat
+  window.onload = typeWriter;
+
+    </script>
+</body>
+</html>

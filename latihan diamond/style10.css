@@ -1,0 +1,20 @@
+table, td, th{
+    border: 1px solid rgb(5, 5, 63);
+}
+
+.table-collapse {
+    border-collapse: collapse;
+}
+.table-seperate {
+    border-collapse: separate;
+}
+
+.table1 {
+    border-collapse: separate;
+    border-spacing: 5 px;
+}
+
+.table2 {
+    border-collapse: separate;
+    border-spacing: 20px 30px;
+}
