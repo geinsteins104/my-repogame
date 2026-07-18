@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Mario · 10 Level + Jamur Penembak</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b2b3f, #1a4a5f);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        .game-wrapper {
+            background: #1f2e3b;
+            padding: 20px 30px 30px;
+            border-radius: 56px 56px 40px 40px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.7), inset 0 -6px 0 #0f1a22;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 28px;
+            background: #7ec8e0;
+            box-shadow: inset 0 -8px 0 #3b6b7a, 0 12px 18px rgba(0,0,0,0.5);
+            width: 800px;
+            height: 400px;
+            image-rendering: crisp-edges;
+        }
+        .panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            gap: 12px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .ctrl-btn {
+            background: #f5f2e0;
+            border: none;
+            border-radius: 60px;
+            padding: 12px 18px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #1f3a47;
+            box-shadow: 0 6px 0 #a0987a, 0 8px 12px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.05s ease-in;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 70px;
+            justify-content: center;
+        }
+        .ctrl-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #7f785e;
+        }
+        .ctrl-btn.action {
+            background: #fedb7a;
+            color: #3f2e0a;
+            box-shadow: 0 6px 0 #b38f40;
+        }
+        .ctrl-btn.pause {
+            background: #b0d0e0;
+            box-shadow: 0 6px 0 #6f8a9a;
+        }
+        .ctrl-btn.reset {
+            background: #e68a7a;
+            box-shadow: 0 6px 0 #a55f4f;
+            color: #2d1914;
+        }
+        .info {
+            background: #1e2e3a;
+            padding: 8px 24px;
+            border-radius: 60px;
+            color: #ecf9ff;
+            font-weight: 600;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            box-shadow: inset 0 3px 0 #0f1a20;
+            display: flex;
+            gap: 30px;
+        }
+        .info span {
+            color: #feda7a;
+        }
+        @media (max-width: 860px) {
+            .game-wrapper { padding: 12px; }
+            canvas { width: 100%; height: auto; aspect-ratio: 800/400; }
+            .panel { flex-direction: column; align-items: stretch; }
+            .controls { justify-content: center; }
+            .info { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+   
+    
+<div class="game-wrapper">
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
+    <div class="panel">
+        <div class="controls">
+            <button class="ctrl-btn action" id="btnLeft">◀ Kiri</button>
+            <button class="ctrl-btn action" id="btnRight">Kanan ▶</button>
+            <button class="ctrl-btn action" id="btnJump">⬆ Lompat</button>
+            <button class="ctrl-btn action" id="btnShoot">🍄 Tembak</button>
+        </div>
+        <div class="controls">
+            <button class="ctrl-btn pause" id="btnPause">⏸ Pause</button>
+            <button class="ctrl-btn reset" id="btnRestart">↺ Restart</button>
+            <button class="ctrl-btn reset" id="btnNewGame">⭐ New Game</button>
+        </div>
+        <div class="info">
+            <div>Level <span id="levelDisplay">1</span>/10</div>
+            <div>❤️ <span id="livesDisplay">3</span></div>
+        </div>
+    </div>
+</div>
+<footer>
+     <div>
+          <a class="controls" href="https://tv12.lk21official.cc/amazing-spider-man-2012" target="_blank" ><button class="but">< Kembali</button></a> 
+         <a class="controls" href="index .html"><button class="but">Selanjutnya > </button></a> 
+    </div>
+</footer>
+<script>
+    (function(){
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // --- Elemen UI ---
+        const levelSpan = document.getElementById('levelDisplay');
+        const livesSpan = document.getElementById('livesDisplay');
+
+        // --- Ukuran & konstanta ---
+        const GRAVITY = 0.45;
+        const FRICTION = 0.85;
+        const MAX_SPEED = 4.5;
+        const GROUND_Y = 340;      // lantai (y atas)
+
+        // --- Game state ---
+        let game = {
+            level: 1,
+            lives: 3,
+            paused: false,
+            gameOver: false,
+            win: false,
+        };
+
+        // --- Player ---
+        let player = {
+            x: 60, y: GROUND_Y - 40,
+            w: 30, h: 40,
+            vx: 0, vy: 0,
+            onGround: false,
+            facing: 1, // 1 kanan, -1 kiri
+        };
+
+        // --- Proyektil (jamur) ---
+        let bullets = [];
+
+        // --- Musuh ---
+        let enemies = [];
+
+        // --- Platform (statis) ---
+        let platforms = [];
+
+        // --- Item (jamur power-up) ---
+        let items = [];
+
+        // --- Kontrol keyboard ---
+        const keys = {
+            left: false, right: false, jump: false, shoot: false
+        };
+
+        // --- inisialisasi level ---
+        function buildLevel(level) {
+            // reset musuh, peluru, item, platform
+            enemies = [];
+            bullets = [];
+            items = [];
+            platforms = [];
+
+            // platform dasar (lantai)
+            platforms.push({ x: 0, y: GROUND_Y, w: 800, h: 20 });
+
+            // --- Level 1-10, semakin tinggi semakin rumit ---
+            const base = level;
+            // musuh
+            const enemyCount = Math.min(3 + Math.floor(base * 0.7), 10);
+            for (let i = 0; i < enemyCount; i++) {
+                let x = 120 + i * 70 + (i % 3) * 20;
+                if (x > 750) x = 750 - i * 15;
+                enemies.push({
+                    x: x, y: GROUND_Y - 30,
+                    w: 28, h: 30,
+                    vx: (i % 2 === 0 ? 1 : -1) * (0.8 + base * 0.15),
+                    alive: true
+                });
+            }
+
+            // platform tambahan (melayang)
+            const platCount = Math.min(2 + base, 7);
+            for (let i = 0; i < platCount; i++) {
+                let x = 100 + i * 90 + (i * 13) % 60;
+                let y = GROUND_Y - 50 - (i % 3) * 45 - (base % 3) * 8;
+                if (y < 140) y = 140;
+                if (x > 700) x = 700 - i * 10;
+                platforms.push({
+                    x: x, y: y,
+                    w: 60 + (i % 3) * 15, h: 14
+                });
+            }
+
+            // Item jamur (power-up) di beberapa platform
+            for (let i = 0; i < Math.min(2 + base, 5); i++) {
+                let idx = (i * 2 + 1) % platforms.length;
+                let p = platforms[idx];
+                if (p && p.y < GROUND_Y - 20) {
+                    items.push({
+                        x: p.x + p.w/2 - 12,
+                        y: p.y - 28,
+                        w: 24, h: 28,
+                        collected: false,
+                        type: 'mushroom'
+                    });
+                }
+            }
+
+            // tambahkan item di lantai
+            for (let i = 0; i < Math.min(base, 4); i++) {
+                items.push({
+                    x: 150 + i * 130,
+                    y: GROUND_Y - 30,
+                    w: 24, h: 28,
+                    collected: false,
+                    type: 'mushroom'
+                });
+            }
+
+            // posisi player awal
+            player.x = 60;
+            player.y = GROUND_Y - 40;
+            player.vx = 0; player.vy = 0;
+            player.onGround = false;
+
+            // reset status
+            game.gameOver = false;
+            game.win = false;
+            if (game.paused) game.paused = false;
+        }
+
+        // --- reset game (level sekarang) ---
+        function resetGame() {
+            buildLevel(game.level);
+            updateDisplay();
+        }
+
+        // --- new game (level 1, lives 3) ---
+        function newGame() {
+            game.level = 1;
+            game.lives = 3;
+            buildLevel(game.level);
+            updateDisplay();
+        }
+
+        // --- next level ---
+        function goToNextLevel() {
+            if (game.level < 10) {
+                game.level++;
+                buildLevel(game.level);
+                updateDisplay();
+            } else {
+                game.win = true;
+                game.paused = true;  // menang, pause
+            }
+        }
+
+        // --- UI update ---
+        function updateDisplay() {
+            levelSpan.textContent = game.level;
+            livesSpan.textContent = game.lives;
+        }
+
+        // --- tembak jamur ---
+        function shootMushroom() {
+            if (game.paused || game.gameOver || game.win) return;
+            // cek apakah player punya item (koleksi)
+            // kita akan cek jika ada item di inventory? kita sederhanakan: player bisa tembak jika ada item di layar? 
+            // Lebih baik: player selalu bisa tembak, tapi hanya jika mengkoleksi item? 
+            // sesuai permintaan: "item jamur yang bisa menembak musuh" -> kita buat player bisa tembak hanya jika memiliki item.
+            // Kita gunakan flag 'hasMushroom' dari koleksi item.
+            // Cek apakah ada item yang dikoleksi? kita buat global.
+            if (!player.hasMushroom) {
+                // tidak punya jamur, tidak bisa tembak
+                return;
+            }
+            // tembak ke arah hadapan
+            bullets.push({
+                x: player.x + (player.facing === 1 ? player.w : -12),
+                y: player.y + 12,
+                w: 18, h: 18,
+                vx: 5 * player.facing,
+                vy: -0.5,
+                active: true
+            });
+            // setelah tembak, jamur habis (sekali pakai)
+            player.hasMushroom = false;
+        }
+
+        // --- ambil item ---
+        function collectItem(item) {
+            if (item.collected) return;
+            if (item.type === 'mushroom') {
+                // player mendapat kemampuan menembak
+                player.hasMushroom = true;
+                item.collected = true;
+                // efek visual
+            }
+        }
+
+        // --- collision rectangle ---
+        function rectCollide(a, b) {
+            return a.x < b.x + b.w && a.x + a.w > b.x &&
+                   a.y < b.y + b.h && a.y + a.h > b.y;
+        }
+
+        // --- update game ---
+        function update() {
+            if (game.paused || game.gameOver || game.win) return;
+
+            // --- player movement ---
+            let moveX = 0;
+            if (keys.left) moveX = -1;
+            if (keys.right) moveX = 1;
+
+            if (moveX !== 0) {
+                player.vx += moveX * 0.5;
+                if (Math.abs(player.vx) > MAX_SPEED) player.vx = MAX_SPEED * moveX;
+                player.facing = moveX;
+            } else {
+                player.vx *= FRICTION;
+                if (Math.abs(player.vx) < 0.1) player.vx = 0;
+            }
+
+            // gravitasi
+            player.vy += GRAVITY;
+            if (player.vy > 10) player.vy = 10;
+
+            // lompat
+            if (keys.jump && player.onGround) {
+                player.vy = -8.5;
+                player.onGround = false;
+            }
+
+            // geser x
+            player.x += player.vx;
+            // geser y
+            player.y += player.vy;
+
+            // --- collision dengan platform ---
+            player.onGround = false;
+            for (let p of platforms) {
+                if (rectCollide(player, p)) {
+                    // dari atas
+                    if (player.vy >= 0 && player.y + player.h - player.vy <= p.y + 4) {
+                        player.y = p.y - player.h;
+                        player.vy = 0;
+                        player.onGround = true;
+                    }
+                    // dari samping
+                    else if (player.vx > 0 && player.x + player.w - player.vx <= p.x + 2) {
+                        player.x = p.x - player.w;
+                    }
+                    else if (player.vx < 0 && player.x - player.vx >= p.x + p.w - 2) {
+                        player.x = p.x + p.w;
+                    }
+                    // dari bawah
+                    else if (player.vy < 0) {
+                        player.y = p.y + p.h;
+                        player.vy = 0;
+                    }
+                }
+            }
+
+            // batas layar
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.w > 800) player.x = 800 - player.w;
+            if (player.y > 450) {
+                // jatuh
+                playerLoseLife();
+                return;
+            }
+
+            // --- update musuh ---
+            for (let e of enemies) {
+                if (!e.alive) continue;
+                e.x += e.vx;
+                // pantul musuh di tepi layar
+                if (e.x < 5 || e.x + e.w > 795) e.vx *= -1;
+                // musuh vs player
+                if (rectCollide(player, e)) {
+                    // cek apakah player jatuh dari atas (stomped)
+                    if (player.vy > 0 && player.y + player.h - player.vy <= e.y + 8) {
+                        // musuh mati
+                        e.alive = false;
+                        player.vy = -6;
+                    } else {
+                        // player kena musuh
+                        playerLoseLife();
+                        return;
+                    }
+                }
+            }
+
+            // --- update peluru (jamur) vs musuh ---
+            for (let b of bullets) {
+                if (!b.active) continue;
+                b.x += b.vx;
+                b.y += b.vy;
+                // batas layar
+                if (b.x < -20 || b.x > 820 || b.y < -20 || b.y > 420) {
+                    b.active = false;
+                    continue;
+                }
+                // collision dengan musuh
+                for (let e of enemies) {
+                    if (!e.alive) continue;
+                    if (rectCollide(b, e)) {
+                        e.alive = false;
+                        b.active = false;
+                        break;
+                    }
+                }
+            }
+            // bersihkan peluru mati
+            bullets = bullets.filter(b => b.active);
+
+            // --- koleksi item ---
+            for (let it of items) {
+                if (it.collected) continue;
+                if (rectCollide(player, it)) {
+                    collectItem(it);
+                }
+            }
+
+            // --- cek kondisi menang (semua musuh mati) ---
+            const anyAlive = enemies.some(e => e.alive);
+            if (!anyAlive && enemies.length > 0) {
+                goToNextLevel();
+                return;
+            }
+
+            // jika tidak ada musuh (level kosong) -> next
+            if (enemies.length === 0) {
+                // cegah infinite loop, jika level 10 sudah menang
+                if (game.level >= 10) {
+                    game.win = true;
+                    game.paused = true;
+                } else {
+                    goToNextLevel();
+                }
+                return;
+            }
+
+            updateDisplay();
+        }
+
+        // --- player kehilangan nyawa ---
+        function playerLoseLife() {
+            game.lives--;
+            if (game.lives <= 0) {
+                game.gameOver = true;
+                game.paused = true;
+                updateDisplay();
+                return;
+            }
+            // respawn
+            player.x = 60;
+            player.y = GROUND_Y - 40;
+            player.vx = 0; player.vy = 0;
+            player.onGround = false;
+            // musuh tetap, item tetap
+            updateDisplay();
+        }
+
+        // --- DRAW ---
+        function draw() {
+            ctx.clearRect(0, 0, 800, 400);
+
+            // langit
+            const grad = ctx.createLinearGradient(0,0,0,400);
+            grad.addColorStop(0,'#7ec8e0');
+            grad.addColorStop(0.8,'#b3dff0');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0,0,800,400);
+
+            // awan dekoratif
+            ctx.fillStyle = 'rgba(255,255,240,0.3)';
+            for (let i=0; i<5; i++) {
+                ctx.beginPath();
+                ctx.arc(80+i*170, 40+i*12, 28, 0, Math.PI*2);
+                ctx.arc(110+i*170, 30+i*10, 30, 0, Math.PI*2);
+                ctx.arc(140+i*170, 40+i*12, 24, 0, Math.PI*2);
+                ctx.fill();
+            }
+
+            // platform
+            ctx.fillStyle = '#6b4f3c';
+            ctx.shadowColor = '#2d1f14';
+            ctx.shadowBlur = 6;
+            for (let p of platforms) {
+                ctx.fillStyle = '#8b6b4a';
+                ctx.fillRect(p.x, p.y, p.w, p.h);
+                ctx.fillStyle = '#6b4f3c';
+                ctx.fillRect(p.x, p.y+2, p.w, 4);
+            }
+            ctx.shadowBlur = 0;
+
+            // item jamur
+            for (let it of items) {
+                if (it.collected) continue;
+                // jamur merah
+                ctx.fillStyle = '#d94f4f';
+                ctx.beginPath();
+                ctx.ellipse(it.x+12, it.y+6, 14, 10, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = '#f0e8d0';
+                ctx.beginPath();
+                ctx.ellipse(it.x+12, it.y+14, 8, 6, 0, 0, Math.PI*2);
+                ctx.fill();
+                // bintik
+                ctx.fillStyle = '#f5f0e0';
+                ctx.beginPath();
+                ctx.arc(it.x+6, it.y+4, 4, 0, Math.PI*2);
+                ctx.arc(it.x+18, it.y+6, 3, 0, Math.PI*2);
+                ctx.fill();
+            }
+
+            // musuh
+            for (let e of enemies) {
+                if (!e.alive) continue;
+                ctx.fillStyle = '#b33e3e';
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#3d1a1a';
+                ctx.beginPath();
+                ctx.ellipse(e.x+14, e.y+14, 14, 16, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = '#222';
+                ctx.beginPath();
+                ctx.arc(e.x+8, e.y+10, 4, 0, Math.PI*2);
+                ctx.arc(e.x+20, e.y+10, 4, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = '#f0e8d0';
+                ctx.beginPath();
+                ctx.arc(e.x+8, e.y+8, 2, 0, Math.PI*2);
+                ctx.arc(e.x+20, e.y+8, 2, 0, Math.PI*2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            // player (Mario)
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = '#1f1f2a';
+            // topi & baju
+            ctx.fillStyle = '#d42f2f';
+            ctx.fillRect(player.x+2, player.y-2, 26, 16);
+            ctx.fillStyle = '#2a7a9e';
+            ctx.fillRect(player.x, player.y+14, 30, 18);
+            ctx.fillStyle = '#f5d742';
+            ctx.fillRect(player.x+4, player.y+28, 22, 8);
+            // muka
+            ctx.fillStyle = '#f7e3c0';
+            ctx.fillRect(player.x+2, player.y+6, 26, 14);
+            ctx.fillStyle = '#111';
+            ctx.fillRect(player.x+6, player.y+10, 4, 4);
+            ctx.fillRect(player.x+20, player.y+10, 4, 4);
+            ctx.fillStyle = '#e07a3a';
+            ctx.fillRect(player.x+12, player.y+18, 6, 4);
+            // kumis
+            ctx.fillStyle = '#3d281a';
+            ctx.fillRect(player.x+6, player.y+21, 18, 2);
+            ctx.shadowBlur = 0;
+
+            // peluru (jamur)
+            for (let b of bullets) {
+                ctx.fillStyle = '#f5b342';
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = '#d48f2b';
+                ctx.beginPath();
+                ctx.arc(b.x+9, b.y+9, 10, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = '#d4852b';
+                ctx.beginPath();
+                ctx.arc(b.x+5, b.y+5, 4, 0, Math.PI*2);
+                ctx.arc(b.x+14, b.y+7, 3, 0, Math.PI*2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            // status item (jamur power)
+            if (player.hasMushroom) {
+                ctx.fillStyle = '#f5e56b';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.fillText('🍄 ACTIVE', 680, 50);
+            }
+
+            // pesan game over / win
+            if (game.gameOver) {
+                ctx.fillStyle = '#2a1a1a';
+                ctx.font = 'bold 48px sans-serif';
+                ctx.fillText('GAME OVER', 260, 190);
+            } else if (game.win) {
+                ctx.fillStyle = '#fadf7a';
+                ctx.font = 'bold 46px sans-serif';
+                ctx.fillText('🏆 YOU WIN!', 260, 190);
+            } else if (game.paused && !game.gameOver && !game.win) {
+                ctx.fillStyle = '#1f2e3b';
+                ctx.font = 'bold 44px sans-serif';
+                ctx.fillText('⏸ PAUSED', 290, 190);
+            }
+        }
+
+        // --- loop game ---
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- event listener ---
+        // tombol fisik
+        document.getElementById('btnLeft').addEventListener('mousedown', (e) => { e.preventDefault(); keys.left = true; });
+        document.getElementById('btnLeft').addEventListener('mouseup', (e) => { e.preventDefault(); keys.left = false; });
+        document.getElementById('btnLeft').addEventListener('mouseleave', (e) => { keys.left = false; });
+        document.getElementById('btnRight').addEventListener('mousedown', (e) => { e.preventDefault(); keys.right = true; });
+        document.getElementById('btnRight').addEventListener('mouseup', (e) => { e.preventDefault(); keys.right = false; });
+        document.getElementById('btnRight').addEventListener('mouseleave', (e) => { keys.right = false; });
+        document.getElementById('btnJump').addEventListener('mousedown', (e) => { e.preventDefault(); keys.jump = true; });
+        document.getElementById('btnJump').addEventListener('mouseup', (e) => { e.preventDefault(); keys.jump = false; });
+        document.getElementById('btnJump').addEventListener('mouseleave', (e) => { keys.jump = false; });
+        document.getElementById('btnShoot').addEventListener('click', (e) => {
+            e.preventDefault();
+            shootMushroom();
+        });
+
+        // pause
+        document.getElementById('btnPause').addEventListener('click', (e) => {
+            e.preventDefault();
+            if (game.gameOver || game.win) return;
+            game.paused = !game.paused;
+        });
+
+        // restart
+        document.getElementById('btnRestart').addEventListener('click', (e) => {
+            e.preventDefault();
+            resetGame();
+        });
+
+        // new game
+        document.getElementById('btnNewGame').addEventListener('click', (e) => {
+            e.preventDefault();
+            newGame();
+        });
+
+        // keyboard
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); keys.left = true; }
+            if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); keys.right = true; }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') { 
+                e.preventDefault(); 
+                keys.jump = true; 
+            }
+            if (e.key === 'e' || e.key === 'E') { e.preventDefault(); shootMushroom(); }
+            if (e.key === 'p' || e.key === 'P') { 
+                e.preventDefault(); 
+                if (!game.gameOver && !game.win) game.paused = !game.paused; 
+            }
+        });
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); keys.left = false; }
+            if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); keys.right = false; }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') { e.preventDefault(); keys.jump = false; }
+        });
+
+        // inisialisasi
+        player.hasMushroom = false;
+        newGame();
+        gameLoop();
+
+    })();
+</script>
+</body>
+</html>

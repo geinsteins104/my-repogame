@@ -1,0 +1,113 @@
+
+.body {
+    background-color: #ffd700;
+}
+ .bg {
+    background-color: #ffd700;
+ }
+
+
+
+.let {
+    text-align: center;
+    background-color: cornsilk;
+
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+}
+#color1 {
+    color: darkorange;
+}
+
+#color2 {
+    color: rgb(124, 252, 0);
+}
+
+#color3 {
+    color: rgba(0, 0, 255, 0.5);
+}
+#color4 {
+    color: #8e44ad;
+}
+#color5 {
+    color: hsl(0, 100%, 50%);
+}
+
+
+
+.letter {
+    color: skyblue;
+    font-size: 40px;
+    font-family: 'Times New Roman', Times, serif;
+    font-weight: bold;
+    text-align: center;
+    letter-spacing: 40px;
+
+}
+
+h2 {
+    text-transform: lowercase;
+    text-decoration: underline;
+
+}
+
+#bubu {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 18px;
+    font-style: italic;
+    text-align: justify;
+    line-height: 1.8;
+}
+
+
+
+
+.but {
+ height: 2em;
+ width: 8em;
+ border: none;
+ border-radius: 10em;
+ background: #0b0c0e;
+ font-size: 17px;
+ color: #ffffff;
+ font-family: inherit;
+ font-weight: 500;
+}
+
+.but:hover {
+ animation: shake3856 0.3s linear infinite both;
+}
+
+@keyframes shake3856 {
+ 0% {
+  -webkit-transform: translate(0);
+  transform: translate(0);
+ }
+
+ 20% {
+  -webkit-transform: translate(-2px, 2px);
+  transform: translate(-2px, 2px);
+ }
+
+ 40% {
+  -webkit-transform: translate(-2px, -2px);
+  transform: translate(-2px, -2px);
+ }
+
+ 60% {
+  -webkit-transform: translate(2px, 2px);
+  transform: translate(2px, 2px);
+ }
+
+ 80% {
+  -webkit-transform: translate(2px, -2px);
+  transform: translate(2px, -2px);
+ }
+
+ 100% {
+  -webkit-transform: translate(0);
+  transform: translate(0);
+ }
+}
+
+
+
